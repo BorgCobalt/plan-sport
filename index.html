@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Programme Sport Maison — Nicolas</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#2f6b4f">
+<style>
+  :root{
+    --bg:#f7f5f2; --card:#ffffff; --text:#1f2420; --text-soft:#5b655d;
+    --accent:#2f6b4f; --accent-soft:#e5f0e9; --border:#e3e0da;
+    --warn-bg:#fdf3e3; --warn-text:#7a5a12; --table-head:#eef3ef;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#15181a; --card:#1e2322; --text:#eae7e1; --text-soft:#a8b0aa;
+      --accent:#6fbf94; --accent-soft:#213229; --border:#31372f;
+      --warn-bg:#332a17; --warn-text:#e0bd75; --table-head:#233028;
+    }
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0; background:var(--bg); color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    line-height:1.5; padding:0 0 60px;
+  }
+  header{
+    background:linear-gradient(135deg,var(--accent),#1f4d3a);
+    color:#fff; padding:28px 20px 24px; border-radius:0 0 20px 20px;
+  }
+  header h1{margin:0 0 6px; font-size:1.5rem;}
+  header p{margin:0; opacity:.92; font-size:.92rem;}
+  .stats{
+    display:flex; flex-wrap:wrap; gap:10px; margin-top:16px;
+  }
+  .stat{
+    background:rgba(255,255,255,.14); border-radius:12px; padding:8px 12px;
+    font-size:.82rem; flex:1 1 120px; text-align:center;
+  }
+  .stat b{display:block; font-size:1rem;}
+  main{max-width:720px; margin:0 auto; padding:20px;}
+  h2{font-size:1.15rem; margin:28px 0 10px; color:var(--accent);}
+  .card{
+    background:var(--card); border:1px solid var(--border); border-radius:14px;
+    padding:16px 18px; margin-bottom:14px;
+  }
+  .weekgrid{width:100%; border-collapse:collapse; font-size:.85rem;}
+  .weekgrid th, .weekgrid td{padding:8px 6px; text-align:left; border-bottom:1px solid var(--border);}
+  .weekgrid th{background:var(--table-head); font-weight:600;}
+  details.day{
+    background:var(--card); border:1px solid var(--border); border-radius:14px;
+    margin-bottom:12px; overflow:hidden;
+  }
+  details.day summary{
+    list-style:none; cursor:pointer; padding:14px 18px; display:flex;
+    justify-content:space-between; align-items:center; gap:10px; font-weight:600;
+  }
+  details.day summary::-webkit-details-marker{display:none;}
+  details.day summary::after{
+    content:"+"; font-size:1.3rem; color:var(--accent); font-weight:400; flex-shrink:0;
+  }
+  details.day[open] summary::after{content:"–";}
+  .day-name{color:var(--accent); font-size:1rem;}
+  .day-focus{font-weight:400; color:var(--text-soft); font-size:.82rem; display:block; margin-top:2px;}
+  .day-content{padding:0 18px 18px;}
+  .block{margin-top:14px;}
+  .block h4{margin:0 0 6px; font-size:.92rem;}
+  .meta{font-size:.78rem; color:var(--text-soft); margin:6px 0 0;}
+  table.exlist{width:100%; border-collapse:collapse; font-size:.85rem; margin-top:6px;}
+  table.exlist th, table.exlist td{padding:6px 4px; border-bottom:1px solid var(--border); text-align:left; vertical-align:top;}
+  table.exlist th{color:var(--text-soft); font-weight:600; font-size:.75rem; text-transform:uppercase; letter-spacing:.02em;}
+  ul.core{margin:6px 0 0; padding-left:18px; font-size:.85rem;}
+  ul.core li{margin-bottom:4px;}
+  .badge{
+    display:inline-block; background:var(--accent-soft); color:var(--accent);
+    font-size:.72rem; font-weight:600; padding:2px 8px; border-radius:20px; margin-left:6px;
+  }
+  .note{
+    background:var(--warn-bg); color:var(--warn-text); border-radius:10px;
+    padding:10px 14px; font-size:.82rem; margin-top:10px;
+  }
+  ol.steps{padding-left:20px; font-size:.9rem;}
+  ol.steps li{margin-bottom:8px;}
+
+  .ex{display:flex; align-items:center; gap:8px;}
+  .ex-icon{width:26px; height:26px; flex-shrink:0; color:var(--accent);}
+  .ex-multi{display:flex; flex-direction:column; gap:6px;}
+  .weekgrid .ex-icon, table.exlist .ex-icon{width:22px; height:22px;}
+  footer{text-align:center; color:var(--text-soft); font-size:.75rem; margin-top:30px; padding:0 20px;}
+</style>
+</head>
+<body>
+<svg style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true">
+<defs>
+<symbol id="ic-jumping-jack" viewBox="0 0 100 100">
+<g fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><circle cx="50" cy="15" r="7.5" fill="currentColor"/><line x1="50" y1="22" x2="50" y2="56"/><line x1="50" y1="28" x2="22" y2="6"/><line x1="50" y1="28" x2="78" y2="6"/><line x1="50" y1="56" x2="24" y2="92"/><line x1="50" y1="56" x2="76" y2="92"/></g>
+</symbol>
+<symbol id="ic-arm-circles" viewBox="0 0 100 100">
+<g fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><circle cx="50" cy="15" r="7.5" fill="currentColor"/><line x1="50" y1="22" x2="50" y2="70"/><line x1="50" y1="70" x2="38" y2="95"/><line x1="50" y1="70" x2="62" y2="95"/><line x1="50" y1="32" x2="14" y2="30"/><line x1="50" y1="32" x2="86" y2="30"/><path d="M94.4,22.9 A11,11 0 0 1 77.6,22.9" fill="none"/><path d="M77.6,22.9 L76.4,28.8 M77.6,22.9 L72.0,25.1" fill="none"/></g>
+</symbol>
+<symbol id="ic-hip-circles" viewBox="0 0 100 100">
+<g fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><circle cx="50" cy="15" r="7.5" fill="currentColor"/><line x1="50" y1="22" x2="50" y2="56"/><line x1="50" y1="56" x2="38" y2="95"/><line x1="50" y1="56" x2="62" y2="95"/><line x1="50" y1="30" x2="32" y2="44"/><line x1="50" y1="30" x2="68" y2="44"/><path d="M67.3,46.0 A20,20 0 0 1 40.0,38.7" fill="none"/><path d="M40.0,38.7 L36.9,43.8 M40.0,38.7 L34.0,38.8" fill="none"/></g>
+</symbol>
+<symbol id="ic-cat-cow" viewBox="0 0 100 100">
+<g fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><circle cx="22" cy="32" r="7.5" fill="currentColor"/><path d="M27,36 Q55,20 82,42"/><line x1="82" y1="42" x2="88" y2="80"/><line x1="27" y1="36" x2="20" y2="78"/><line x1="50" y1="28" x2="55" y2="60"/><line x1="60" y1="30" x2="66" y2="62"/></g>
+</symbol>
+<symbol id="ic-lunge" viewBox="0 0 100 100">
+<g fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><circle cx="46" cy="15" r="7.5" fill="currentColor"/><line x1="46" y1="22" x2="52" y2="55"/><line x1="52" y1="55" x2="30" y2="60"/><line x1="30" y1="60" x2="24" y2="92"/><line x1="52" y1="55" x2="78" y2="72"/><line x1="78" y1="72" x2="90" y2="92"/><line x1="48" y1="30" x2="28" y2="20"/><line x1="48" y1="30" x2="66" y2="42"/></g>
+</symbol>
+<symbol id="ic-squat" viewBox="0 0 100 100">
+<g fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><circle cx="50" cy="14" r="7.5" fill="currentColor"/><line x1="50" y1="21" x2="50" y2="48"/><line x1="50" y1="48" x2="30" y2="52"/><line x1="30" y1="52" x2="32" y2="90"/><line x1="50" y1="48" x2="70" y2="52"/><line x1="70" y1="52" x2="68" y2="90"/><line x1="50" y1="26" x2="20" y2="32"/><line x1="50" y1="26" x2="80" y2="32"/></g>
+</symbol>
+<symbol id="ic-high-knee" viewBox="0 0 100 100">
+<g fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><circle cx="46" cy="14" r="7.5" fill="currentColor"/><line x1="46" y1="21" x2="54" y2="52"/><line x1="54" y1="52" x2="30" y2="40"/><line x1="30" y1="40" x2="26" y2="20"/><line x1="54" y1="52" x2="74" y2="80"/><line x1="74" y1="80" x2="68" y2="95"/><line x1="50" y1="28" x2="74" y2="18"/><line x1="50" y1="28" x2="30" y2="44"/></g>
+</symbol>
+<symbol id="ic-mountain-climber" viewBox="0 0 100 100">
+<g fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><circle cx="84" cy="32" r="7.5" fill="currentColor"/><line x1="84" y1="38" x2="20" y2="60"/><line x1="20" y1="60" x2="14" y2="92"/><line x1="50" y1="50" x2="32" y2="34"/><line x1="32" y1="34" x2="14" y2="38"/><line x1="78" y1="42" x2="60" y2="30"/><line x1="60" y1="30" x2="64" y2="10"/></g>
+</symbol>
+<symbol id="ic-glute-bridge" viewBox="0 0 100 100">
+<g fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><circle cx="16" cy="74" r="7.5" fill="currentColor"/><line x1="22" y1="72" x2="48" y2="72"/><line x1="48" y1="72" x2="58" y2="40"/><line x1="58" y1="40" x2="60" y2="74"/><line x1="60" y1="74" x2="84" y2="74"/><line x1="30" y1="68" x2="26" y2="50"/></g>
+</symbol>
+<symbol id="ic-wall-sit" viewBox="0 0 100 100">
+<g fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><circle cx="58" cy="14" r="7.5" fill="currentColor"/><line x1="58" y1="21" x2="58" y2="52"/><line x1="58" y1="52" x2="30" y2="52"/><line x1="30" y1="52" x2="30" y2="92"/><line x1="58" y1="52" x2="58" y2="84"/><line x1="58" y1="84" x2="86" y2="84"/><line x1="58" y1="28" x2="40" y2="20"/><line x1="86" y1="10" x2="86" y2="92"/></g>
+</symbol>
+<symbol id="ic-calf-raise" viewBox="0 0 100 100">
+<g fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><circle cx="50" cy="14" r="7.5" fill="currentColor"/><line x1="50" y1="21" x2="50" y2="58"/><line x1="50" y1="58" x2="36" y2="86"/><line x1="50" y1="58" x2="64" y2="86"/><line x1="36" y1="86" x2="44" y2="94"/><line x1="64" y1="86" x2="56" y2="94"/><line x1="50" y1="28" x2="34" y2="38"/><line x1="50" y1="28" x2="66" y2="38"/><path d="M40,10 L48,2 L48,14"/><path d="M60,10 L68,2 L68,14"/></g>
+</symbol>
+<symbol id="ic-plank" viewBox="0 0 100 100">
+<g fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><circle cx="86" cy="28" r="7.5" fill="currentColor"/><line x1="80" y1="32" x2="16" y2="66"/><line x1="16" y1="66" x2="14" y2="86"/><line x1="66" y1="42" x2="58" y2="60"/><line x1="58" y1="60" x2="58" y2="80"/></g>
+</symbol>
+<symbol id="ic-side-plank" viewBox="0 0 100 100">
+<g fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><circle cx="82" cy="26" r="7.5" fill="currentColor"/><line x1="78" y1="30" x2="20" y2="52"/><line x1="20" y1="52" x2="16" y2="80"/><line x1="50" y1="40" x2="50" y2="80"/><line x1="70" y1="36" x2="86" y2="14"/></g>
+</symbol>
+<symbol id="ic-leg-raise" viewBox="0 0 100 100">
+<g fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><circle cx="14" cy="80" r="7.5" fill="currentColor"/><line x1="20" y1="78" x2="52" y2="78"/><line x1="52" y1="78" x2="80" y2="30"/><line x1="30" y1="74" x2="30" y2="60"/></g>
+</symbol>
+<symbol id="ic-push-up" viewBox="0 0 100 100">
+<g fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><circle cx="88" cy="58" r="7.5" fill="currentColor"/><line x1="82" y1="60" x2="16" y2="72"/><line x1="16" y1="72" x2="14" y2="88"/><line x1="66" y1="60" x2="56" y2="44"/><line x1="56" y1="44" x2="50" y2="66"/></g>
+</symbol>
+<symbol id="ic-burpee" viewBox="0 0 100 100">
+<g fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><circle cx="30" cy="58" r="7.5" fill="currentColor"/><line x1="34" y1="62" x2="60" y2="62"/><line x1="60" y1="62" x2="86" y2="44"/><line x1="30" y1="66" x2="24" y2="90"/><line x1="40" y1="58" x2="36" y2="40"/></g>
+</symbol>
+<symbol id="ic-skater-step" viewBox="0 0 100 100">
+<g fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><circle cx="60" cy="14" r="7.5" fill="currentColor"/><line x1="60" y1="21" x2="54" y2="54"/><line x1="54" y1="54" x2="30" y2="58"/><line x1="30" y1="58" x2="26" y2="90"/><line x1="54" y1="54" x2="80" y2="60"/><line x1="80" y1="60" x2="60" y2="92"/><line x1="56" y1="28" x2="32" y2="18"/><line x1="56" y1="28" x2="76" y2="44"/></g>
+</symbol>
+<symbol id="ic-shadow-box" viewBox="0 0 100 100">
+<g fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><circle cx="50" cy="14" r="7.5" fill="currentColor"/><line x1="50" y1="21" x2="50" y2="60"/><line x1="50" y1="60" x2="36" y2="92"/><line x1="50" y1="60" x2="64" y2="92"/><line x1="50" y1="28" x2="30" y2="24"/><line x1="50" y1="28" x2="68" y2="40"/></g>
+</symbol>
+<symbol id="ic-bicycle-crunch" viewBox="0 0 100 100">
+<g fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><circle cx="24" cy="58" r="7.5" fill="currentColor"/><line x1="28" y1="60" x2="54" y2="64"/><line x1="54" y1="64" x2="74" y2="48"/><line x1="54" y1="64" x2="60" y2="90"/><line x1="28" y1="54" x2="44" y2="38"/><line x1="24" y1="58" x2="10" y2="46"/></g>
+</symbol>
+<symbol id="ic-russian-twist" viewBox="0 0 100 100">
+<g fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><circle cx="40" cy="28" r="7.5" fill="currentColor"/><line x1="42" y1="34" x2="50" y2="64"/><line x1="50" y1="64" x2="74" y2="74"/><line x1="74" y1="74" x2="58" y2="92"/><line x1="38" y1="42" x2="68" y2="50"/></g>
+</symbol>
+<symbol id="ic-flutter-kicks" viewBox="0 0 100 100">
+<g fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><circle cx="16" cy="52" r="7.5" fill="currentColor"/><line x1="22" y1="56" x2="52" y2="64"/><line x1="52" y1="64" x2="88" y2="54"/><line x1="52" y1="64" x2="84" y2="80"/><line x1="30" y1="52" x2="36" y2="44"/></g>
+</symbol>
+<symbol id="ic-superman" viewBox="0 0 100 100">
+<g fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><circle cx="20" cy="42" r="7.5" fill="currentColor"/><line x1="25" y1="44" x2="75" y2="50"/><line x1="75" y1="50" x2="92" y2="34"/><line x1="25" y1="44" x2="8" y2="28"/><line x1="70" y1="52" x2="88" y2="70"/></g>
+</symbol>
+<symbol id="ic-ytw" viewBox="0 0 100 100">
+<g fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><circle cx="24" cy="48" r="7.5" fill="currentColor"/><line x1="29" y1="50" x2="80" y2="56"/><line x1="36" y1="48" x2="14" y2="18"/><line x1="36" y1="48" x2="8" y2="34"/><line x1="80" y1="56" x2="92" y2="76"/></g>
+</symbol>
+<symbol id="ic-pike-push-up" viewBox="0 0 100 100">
+<g fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><circle cx="66" cy="60" r="7.5" fill="currentColor"/><line x1="62" y1="58" x2="40" y2="30"/><line x1="40" y1="30" x2="14" y2="66"/><line x1="50" y1="44" x2="50" y2="64"/></g>
+</symbol>
+<symbol id="ic-dip" viewBox="0 0 100 100">
+<g fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><circle cx="46" cy="22" r="7.5" fill="currentColor"/><line x1="44" y1="28" x2="50" y2="54"/><line x1="50" y1="54" x2="44" y2="90"/><line x1="44" y1="32" x2="70" y2="20"/><line x1="70" y1="20" x2="64" y2="54"/><line x1="20" y1="20" x2="86" y2="20"/></g>
+</symbol>
+<symbol id="ic-thread-needle" viewBox="0 0 100 100">
+<g fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><circle cx="86" cy="30" r="7.5" fill="currentColor"/><line x1="80" y1="34" x2="20" y2="60"/><line x1="20" y1="60" x2="16" y2="86"/><line x1="60" y1="44" x2="38" y2="66"/><line x1="38" y1="66" x2="58" y2="20"/></g>
+</symbol>
+<symbol id="ic-dead-bug" viewBox="0 0 100 100">
+<g fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><circle cx="16" cy="68" r="7.5" fill="currentColor"/><line x1="22" y1="68" x2="50" y2="68"/><line x1="50" y1="68" x2="50" y2="40"/><line x1="50" y1="40" x2="72" y2="26"/><line x1="50" y1="68" x2="78" y2="80"/></g>
+</symbol>
+<symbol id="ic-crunch" viewBox="0 0 100 100">
+<g fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><circle cx="24" cy="52" r="7.5" fill="currentColor"/><line x1="28" y1="56" x2="54" y2="66"/><line x1="54" y1="66" x2="54" y2="90"/><line x1="54" y1="66" x2="78" y2="66"/><line x1="78" y1="66" x2="78" y2="90"/><line x1="30" y1="48" x2="14" y2="36"/></g>
+</symbol>
+<symbol id="ic-side-step" viewBox="0 0 100 100">
+<g fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><circle cx="46" cy="14" r="7.5" fill="currentColor"/><line x1="46" y1="21" x2="50" y2="55"/><line x1="50" y1="55" x2="32" y2="60"/><line x1="32" y1="60" x2="26" y2="92"/><line x1="50" y1="55" x2="72" y2="64"/><line x1="72" y1="64" x2="80" y2="92"/><line x1="48" y1="28" x2="26" y2="24"/><path d="M91.0,21.3 A10,10 0 0 1 81.0,38.7" fill="none"/><path d="M81.0,38.7 L87.0,38.8 M81.0,38.7 L84.1,43.8" fill="none"/></g>
+</symbol>
+<symbol id="ic-torso-rotation" viewBox="0 0 100 100">
+<g fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><circle cx="50" cy="14" r="7.5" fill="currentColor"/><line x1="50" y1="21" x2="50" y2="58"/><line x1="50" y1="58" x2="36" y2="92"/><line x1="50" y1="58" x2="64" y2="92"/><line x1="50" y1="30" x2="20" y2="20"/><line x1="50" y1="30" x2="80" y2="42"/></g>
+</symbol>
+<symbol id="ic-march" viewBox="0 0 100 100">
+<g fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><circle cx="48" cy="14" r="7.5" fill="currentColor"/><line x1="48" y1="21" x2="52" y2="52"/><line x1="52" y1="52" x2="32" y2="44"/><line x1="32" y1="44" x2="28" y2="24"/><line x1="52" y1="52" x2="66" y2="86"/><line x1="66" y1="86" x2="62" y2="96"/><line x1="50" y1="28" x2="72" y2="20"/><line x1="50" y1="28" x2="32" y2="40"/></g>
+</symbol>
+<symbol id="ic-worlds-greatest" viewBox="0 0 100 100">
+<g fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><circle cx="38" cy="20" r="7.5" fill="currentColor"/><line x1="42" y1="26" x2="52" y2="56"/><line x1="52" y1="56" x2="32" y2="62"/><line x1="32" y1="62" x2="26" y2="92"/><line x1="52" y1="56" x2="78" y2="70"/><line x1="78" y1="70" x2="88" y2="92"/><line x1="44" y1="32" x2="70" y2="14"/><line x1="44" y1="32" x2="26" y2="42"/></g>
+</symbol>
+<symbol id="ic-thoracic-rotation" viewBox="0 0 100 100">
+<g fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><circle cx="22" cy="34" r="7.5" fill="currentColor"/><line x1="27" y1="37" x2="80" y2="44"/><line x1="80" y1="44" x2="86" y2="80"/><line x1="27" y1="37" x2="20" y2="78"/><line x1="50" y1="40" x2="66" y2="18"/></g>
+</symbol>
+<symbol id="ic-leg-swing" viewBox="0 0 100 100">
+<g fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><circle cx="50" cy="14" r="7.5" fill="currentColor"/><line x1="50" y1="21" x2="50" y2="55"/><line x1="50" y1="55" x2="44" y2="92"/><line x1="50" y1="55" x2="76" y2="66"/><line x1="50" y1="30" x2="30" y2="24"/><line x1="50" y1="30" x2="72" y2="38"/></g>
+</symbol>
+<symbol id="ic-stretch" viewBox="0 0 100 100">
+<g fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><circle cx="66" cy="20" r="7.5" fill="currentColor"/><line x1="62" y1="26" x2="44" y2="50"/><line x1="44" y1="50" x2="50" y2="90"/><line x1="44" y1="50" x2="26" y2="88"/><line x1="56" y1="32" x2="24" y2="18"/></g>
+</symbol>
+<symbol id="ic-breath" viewBox="0 0 100 100">
+<g fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><circle cx="50" cy="16" r="7.5" fill="currentColor"/><line x1="50" y1="23" x2="50" y2="60"/><line x1="50" y1="60" x2="38" y2="92"/><line x1="50" y1="60" x2="62" y2="92"/><line x1="50" y1="30" x2="34" y2="42"/><line x1="50" y1="30" x2="66" y2="42"/><path d="M30,10 Q50,2 70,10"/><path d="M26,16 Q50,4 74,16"/></g>
+</symbol>
+</defs></svg>
+
+<header>
+  <h1>Programme Sport Maison — 60 min/jour</h1>
+  <p>Sans équipement · full body · objectif perte de graisse (ventre/hanches) puis dessin musculaire</p>
+  <div class="stats">
+    <div class="stat"><b>104 kg</b>Poids actuel</div>
+    <div class="stat"><b>1,89 m</b>Taille</div>
+    <div class="stat"><b>Lun–Ven</b>7h–8h</div>
+    <div class="stat"><b>Sam–Dim</b>9h–10h</div>
+  </div>
+</header>
+
+<main>
+
+<h2>Vue d'ensemble de la semaine</h2>
+<div class="card">
+  <table class="weekgrid">
+    <tr><th>Jour</th><th>Focus</th><th>Intensité</th></tr>
+    <tr><td>Lundi</td><td>Bas du corps &amp; fessiers</td><td>Modérée/haute</td></tr>
+    <tr><td>Mardi</td><td>Cardio HIIT plein corps</td><td>Haute</td></tr>
+    <tr><td>Mercredi</td><td>Haut du corps &amp; dos</td><td>Modérée/haute</td></tr>
+    <tr><td>Jeudi</td><td>Cardio modéré + mobilité</td><td>Basse/modérée (articulations)</td></tr>
+    <tr><td>Vendredi</td><td>Full body force</td><td>Haute</td></tr>
+    <tr><td>Samedi</td><td>Grand cardio / HIIT</td><td>Très haute</td></tr>
+    <tr><td>Dimanche</td><td>Mobilité + gainage + récupération active</td><td>Basse</td></tr>
+  </table>
+  <p class="note">Pourquoi cette répartition : vu ton poids actuel, alterner des journées à fort impact (mardi, samedi) avec des journées plus douces (jeudi, dimanche) protège les genoux/hanches tout en gardant 7 séances actives par semaine. Chaque séance travaille l'ensemble du corps sur la semaine, avec une dominante différente chaque jour.</p>
+</div>
+
+<h2>Structure type d'une séance (60 min)</h2>
+<div class="card">
+  <ol class="steps">
+    <li><b>Échauffement — 8 min</b> (voir routine standard ci-dessous)</li>
+    <li><b>Bloc A — circuit principal — ~20 min</b> (3 tours, 6 exercices)</li>
+    <li><b>Bloc B — finisher — ~12-14 min</b> (3 tours, 4 exercices)</li>
+    <li><b>Gainage ciblé ventre/hanches — 8-10 min</b></li>
+    <li><b>Retour au calme / étirements — 7-8 min</b></li>
+  </ol>
+  <p class="meta">Les durées sont indicatives (±5 min) : si tu termines un bloc en avance, ajoute un tour ; si tu manques de temps, réduis le repos entre les tours plutôt que le nombre d'exercices.</p>
+</div>
+
+<details class="day">
+  <summary>
+    <div><span class="day-name">🔄 Échauffement standard</span><span class="day-focus">À faire avant chaque séance — 8 min</span></div>
+  </summary>
+  <div class="day-content">
+    <table class="exlist">
+      <tr><th>Durée</th><th>Exercice</th></tr>
+      <tr><td>1 min</td><td><span class="ex"><svg class="ex-icon" aria-hidden="true"><use href="#ic-jumping-jack"></use></svg><span>Marche rapide sur place ou jumping jacks légers</span></span></td></tr>
+      <tr><td>1 min</td><td><span class="ex"><svg class="ex-icon" aria-hidden="true"><use href="#ic-arm-circles"></use></svg><span>Cercles de bras + rotations d'épaules</span></span></td></tr>
+      <tr><td>1 min</td><td><span class="ex"><svg class="ex-icon" aria-hidden="true"><use href="#ic-hip-circles"></use></svg><span>Cercles de hanches + cat-cow (à 4 pattes)</span></span></td></tr>
+      <tr><td>1 min</td><td><span class="ex"><svg class="ex-icon" aria-hidden="true"><use href="#ic-lunge"></use></svg><span>Fentes marchées dynamiques (sans charge)</span></span></td></tr>
+      <tr><td>1 min</td><td><span class="ex"><svg class="ex-icon" aria-hidden="true"><use href="#ic-squat"></use></svg><span>Squats lents et contrôlés (amplitude confortable)</span></span></td></tr>
+      <tr><td>1 min</td><td><span class="ex"><svg class="ex-icon" aria-hidden="true"><use href="#ic-high-knee"></use></svg><span>Montées de genoux à rythme modéré</span></span></td></tr>
+      <tr><td>1 min</td><td><span class="ex"><svg class="ex-icon" aria-hidden="true"><use href="#ic-mountain-climber"></use></svg><span>Mountain climbers lents (gainage dynamique)</span></span></td></tr>
+      <tr><td>1 min</td><td><span class="ex"><svg class="ex-icon" aria-hidden="true"><use href="#ic-breath"></use></svg><span>Respiration profonde + préparation mentale</span></span></td></tr>
+    </table>
+    <p class="note">Les mardi et samedi (séances cardio intenses), tu peux légèrement augmenter le rythme sur les 2 dernières minutes. Les jeudi et dimanche, reste volontairement doux sur tout l'échauffement.</p>
+  </div>
+</details>
+
+<h2>Les 7 séances</h2>
+
+<details class="day" open>
+  <summary>
+    <div><span class="day-name">Lundi <span class="badge">Bas du corps</span></span><span class="day-focus">Jambes &amp; fessiers</span></div>
+  </summary>
+  <div class="day-content">
+    <div class="block">
+      <h4>💪 Bloc A — 3 tours</h4>
+      <table class="exlist">
+        <tr><th>Exercice</th><th>Repères</th></tr>
+        <tr><td><span class="ex"><svg class="ex-icon" aria-hidden="true"><use href="#ic-squat"></use></svg><span>Squats</span></span></td><td>15-20 reps sur les 45s, amplitude confortable</td></tr>
+        <tr><td><span class="ex"><svg class="ex-icon" aria-hidden="true"><use href="#ic-lunge"></use></svg><span>Fentes avant alternées</span></span></td><td>rythme régulier, genou arrière proche du sol</td></tr>
+        <tr><td><span class="ex"><svg class="ex-icon" aria-hidden="true"><use href="#ic-glute-bridge"></use></svg><span>Pont fessier (glute bridge)</span></span></td><td>contraction 1s en haut à chaque rep</td></tr>
+        <tr><td><span class="ex"><svg class="ex-icon" aria-hidden="true"><use href="#ic-squat"></use></svg><span>Squat sumo (pieds larges, pointes dehors)</span></span></td><td>descente lente, remontée dynamique</td></tr>
+        <tr><td><span class="ex"><svg class="ex-icon" aria-hidden="true"><use href="#ic-lunge"></use></svg><span>Fentes arrière alternées</span></span></td><td>buste droit, pas de rebond au sol</td></tr>
+        <tr><td><span class="ex"><svg class="ex-icon" aria-hidden="true"><use href="#ic-wall-sit"></use></svg><span>Chaise contre un mur (wall sit)</span></span></td><td>tenir la position 45s, cuisses parallèles au sol</td></tr>
+      </table>
+      <p class="meta">45s effort / 15s repos par exercice · 90s repos entre les tours</p>
+    </div>
+    <div class="block">
+      <h4>⚡ Bloc B — 3 tours</h4>
+      <table class="exlist">
+        <tr><th>Exercice</th><th>Repères</th></tr>
+        <tr><td><span class="ex"><svg class="ex-icon" aria-hidden="true"><use href="#ic-squat"></use></svg><span>Squat pulses (petits mouvements bas)</span></span></td><td>rester en position basse</td></tr>
+        <tr><td><span class="ex"><svg class="ex-icon" aria-hidden="true"><use href="#ic-glute-bridge"></use></svg><span>Pont fessier unilatéral</span></span></td><td>alterner jambe droite/gauche à chaque tour</td></tr>
+        <tr><td><span class="ex"><svg class="ex-icon" aria-hidden="true"><use href="#ic-squat"></use></svg><span>Squat walk (petits pas en squat)</span></span></td><td>3 pas à droite, 3 pas à gauche</td></tr>
+        <tr><td><span class="ex"><svg class="ex-icon" aria-hidden="true"><use href="#ic-calf-raise"></use></svg><span>Montées sur pointes de pieds (mollets)</span></span></td><td>montée lente, descente contrôlée</td></tr>
+      </table>
+      <p class="meta">40s effort / 20s repos · 60s repos entre les tours</p>
+    </div>
+    <div class="block">
+      <h4>🎯 Gainage ventre &amp; hanches — 9 min</h4>
+      <ul class="core">
+        <li><span class="ex"><svg class="ex-icon" aria-hidden="true"><use href="#ic-plank"></use></svg><span>Planche — 3 x 30-40s</span></span></li>
+        <li><span class="ex"><svg class="ex-icon" aria-hidden="true"><use href="#ic-mountain-climber"></use></svg><span>Mountain climbers — 3 x 20 reps</span></span></li>
+        <li><span class="ex"><svg class="ex-icon" aria-hidden="true"><use href="#ic-side-plank"></use></svg><span>Planche latérale (droite puis gauche) — 2 x 20s/côté</span></span></li>
+        <li><span class="ex"><svg class="ex-icon" aria-hidden="true"><use href="#ic-leg-raise"></use></svg><span>Leg raises (relevés de jambes allongé) — 3 x 12</span></span></li>
+      </ul>
+    </div>
+    <div class="block">
+      <h4>🧘 Retour au calme — 7 min</h4>
+      <p class="meta">Étirements statiques 30s chacun : ischios, quadriceps, fessiers/piriforme, dos (position de l'enfant), mollets + 1 min de respiration.</p>
+    </div>
+  </div>
+</details>
+
+<details class="day">
+  <summary>
+    <div><span class="day-name">Mardi <span class="badge">Cardio HIIT</span></span><span class="day-focus">Plein corps — brûle-graisse</span></div>
+  </summary>
+  <div class="day-content">
+    <div class="block">
+      <h4>💪 Bloc A — 3 tours</h4>
+      <table class="exlist">
+        <tr><th>Exercice</th><th>Repères</th></tr>
+        <tr><td><span class="ex"><svg class="ex-icon" aria-hidden="true"><use href="#ic-jumping-jack"></use></svg><span>Jumping jacks (ou pas chassés si genoux sensibles)</span></span></td><td>rythme soutenu</td></tr>
+        <tr><td><span class="ex"><svg class="ex-icon" aria-hidden="true"><use href="#ic-mountain-climber"></use></svg><span>Mountain climbers</span></span></td><td>tempo rapide, dos droit</td></tr>
+        <tr><td><span class="ex"><svg class="ex-icon" aria-hidden="true"><use href="#ic-high-knee"></use></svg><span>Squat + montée de genou alternée</span></span></td><td>pas de saut, contrôle à l'atterrissage</td></tr>
+        <tr><td><span class="ex"><svg class="ex-icon" aria-hidden="true"><use href="#ic-push-up"></use></svg><span>Pompes (sur genoux si besoin)</span></span></td><td>corps gainé, descente contrôlée</td></tr>
+        <tr><td><span class="ex"><svg class="ex-icon" aria-hidden="true"><use href="#ic-high-knee"></use></svg><span>High knees (montées de genoux rapides)</span></span></td><td>bras actifs</td></tr>
+        <tr><td><span class="ex"><svg class="ex-icon" aria-hidden="true"><use href="#ic-burpee"></use></svg><span>Burpee sans saut (position pompe → debout)</span></span></td><td>version douce, sans impact au sol</td></tr>
+      </table>
+      <p class="meta">40s effort / 20s repos · 90s repos entre les tours</p>
+    </div>
+    <div class="block">
+      <h4>⚡ Bloc B — format tabata — 3 tours</h4>
+      <table class="exlist">
+        <tr><th>Exercice</th><th>Repères</th></tr>
+        <tr><td><span class="ex"><svg class="ex-icon" aria-hidden="true"><use href="#ic-jumping-jack"></use></svg><span>Jumping jacks</span></span></td><td>intensité maximale sur les 30s</td></tr>
+        <tr><td><span class="ex"><svg class="ex-icon" aria-hidden="true"><use href="#ic-mountain-climber"></use></svg><span>Mountain climbers rapides</span></span></td><td>garder le gainage</td></tr>
+        <tr><td><span class="ex"><svg class="ex-icon" aria-hidden="true"><use href="#ic-skater-step"></use></svg><span>Skater step (fentes latérales dynamiques, sans saut)</span></span></td><td>équilibre contrôlé</td></tr>
+        <tr><td><span class="ex"><svg class="ex-icon" aria-hidden="true"><use href="#ic-shadow-box"></use></svg><span>Shadow boxing (coups de poing dans le vide)</span></span></td><td>jambes fléchies, rythme rapide</td></tr>
+      </table>
+      <p class="meta">30-40s effort / 15-20s repos · 60s repos entre les tours</p>
+    </div>
+    <div class="block">
+      <h4>🎯 Gainage ventre &amp; hanches — 9 min</h4>
+      <ul class="core">
+        <li><span class="ex"><svg class="ex-icon" aria-hidden="true"><use href="#ic-bicycle-crunch"></use></svg><span>Bicycle crunch — 3 x 20 reps</span></span></li>
+        <li><span class="ex"><svg class="ex-icon" aria-hidden="true"><use href="#ic-russian-twist"></use></svg><span>Russian twist (sans poids) — 3 x 20 reps</span></span></li>
+        <li><span class="ex"><svg class="ex-icon" aria-hidden="true"><use href="#ic-plank"></use></svg><span>Planche — 3 x 30s</span></span></li>
+        <li><span class="ex"><svg class="ex-icon" aria-hidden="true"><use href="#ic-flutter-kicks"></use></svg><span>Flutter kicks — 3 x 20s</span></span></li>
+      </ul>
+    </div>
+    <div class="block">
+      <h4>🧘 Retour au calme — 7 min</h4>
+      <p class="meta">Étirements statiques + respiration, insister sur mollets et fléchisseurs de hanche après le cardio.</p>
+    </div>
+  </div>
+</details>
+
+<details class="day">
+  <summary>
+    <div><span class="day-name">Mercredi <span class="badge">Haut du corps</span></span><span class="day-focus">Poussée, dos &amp; épaules</span></div>
+  </summary>
+  <div class="day-content">
+    <div class="block">
+      <h4>💪 Bloc A — 3 tours</h4>
+      <table class="exlist">
+        <tr><th>Exercice</th><th>Repères</th></tr>
+        <tr><td><span class="ex"><svg class="ex-icon" aria-hidden="true"><use href="#ic-push-up"></use></svg><span>Pompes (genoux au sol si besoin)</span></span></td><td>coudes à 45°, descente contrôlée</td></tr>
+        <tr><td><span class="ex"><svg class="ex-icon" aria-hidden="true"><use href="#ic-superman"></use></svg><span>Superman (extension dorsale au sol)</span></span></td><td>tenir 1-2s en haut</td></tr>
+        <tr><td><span class="ex"><svg class="ex-icon" aria-hidden="true"><use href="#ic-push-up"></use></svg><span>Pompes diamant (mains rapprochées, triceps)</span></span></td><td>version genoux possible</td></tr>
+        <tr><td><span class="ex"><svg class="ex-icon" aria-hidden="true"><use href="#ic-ytw"></use></svg><span>Y-T-W au sol (dos/épaules)</span></span></td><td>mouvement lent, sans charge</td></tr>
+        <tr><td><span class="ex"><svg class="ex-icon" aria-hidden="true"><use href="#ic-pike-push-up"></use></svg><span>Pike push-up (épaules, fesses hautes)</span></span></td><td>version douce si besoin : genoux fléchis</td></tr>
+        <tr><td><span class="ex"><svg class="ex-icon" aria-hidden="true"><use href="#ic-plank"></use></svg><span>Planche dynamique (plank to push-up)</span></span></td><td>gainage stable, mouvement lent</td></tr>
+      </table>
+      <p class="meta">45s effort / 15s repos · 90s repos entre les tours</p>
+    </div>
+    <div class="block">
+      <h4>⚡ Bloc B — 3 tours</h4>
+      <table class="exlist">
+        <tr><th>Exercice</th><th>Repères</th></tr>
+        <tr><td><span class="ex"><svg class="ex-icon" aria-hidden="true"><use href="#ic-dip"></use></svg><span>Dips sur chaise stable (si dispo, sinon pompes serrées)</span></span></td><td>coudes proches du corps</td></tr>
+        <tr><td><span class="ex"><svg class="ex-icon" aria-hidden="true"><use href="#ic-superman"></use></svg><span>Superman avec tenue 2s</span></span></td><td>contraction lente</td></tr>
+        <tr><td><span class="ex"><svg class="ex-icon" aria-hidden="true"><use href="#ic-thread-needle"></use></svg><span>Thread the needle (rotation de tronc en planche)</span></span></td><td>alterner droite/gauche</td></tr>
+        <tr><td><span class="ex"><svg class="ex-icon" aria-hidden="true"><use href="#ic-push-up"></use></svg><span>Pompes larges (pectoraux)</span></span></td><td>mains plus écartées que les épaules</td></tr>
+      </table>
+      <p class="meta">40s effort / 20s repos · 60s repos entre les tours</p>
+    </div>
+    <div class="block">
+      <h4>🎯 Gainage ventre &amp; hanches — 9 min</h4>
+      <ul class="core">
+        <li><span class="ex"><svg class="ex-icon" aria-hidden="true"><use href="#ic-dead-bug"></use></svg><span>Dead bug — 3 x 12/côté</span></span></li>
+        <li><span class="ex"><svg class="ex-icon" aria-hidden="true"><use href="#ic-side-plank"></use></svg><span>Planche latérale — 2 x 25s/côté</span></span></li>
+        <li><span class="ex"><svg class="ex-icon" aria-hidden="true"><use href="#ic-crunch"></use></svg><span>Crunch classique — 3 x 20</span></span></li>
+      </ul>
+    </div>
+    <div class="block">
+      <h4>🧘 Retour au calme — 7 min</h4>
+      <p class="meta">Étirements pectoraux, épaules, triceps et dos (position de l'enfant prolongée).</p>
+    </div>
+  </div>
+</details>
+
+<details class="day">
+  <summary>
+    <div><span class="day-name">Jeudi <span class="badge">Impact réduit</span></span><span class="day-focus">Cardio modéré &amp; mobilité</span></div>
+  </summary>
+  <div class="day-content">
+    <p class="note">Séance volontairement plus douce pour laisser les articulations récupérer entre deux journées intenses — reste actif tout du long, mais sans impact ni sauts.</p>
+    <div class="block">
+      <h4>💪 Bloc A — 3 tours</h4>
+      <table class="exlist">
+        <tr><th>Exercice</th><th>Repères</th></tr>
+        <tr><td><span class="ex"><svg class="ex-icon" aria-hidden="true"><use href="#ic-side-step"></use></svg><span>Pas chassés</span></span></td><td>rythme modéré et régulier</td></tr>
+        <tr><td><span class="ex"><svg class="ex-icon" aria-hidden="true"><use href="#ic-squat"></use></svg><span>Squats lents (tempo 3s à la descente)</span></span></td><td>contrôle total du mouvement</td></tr>
+        <tr><td><span class="ex"><svg class="ex-icon" aria-hidden="true"><use href="#ic-lunge"></use></svg><span>Fentes marchées</span></span></td><td>amplitude confortable</td></tr>
+        <tr><td><span class="ex"><svg class="ex-icon" aria-hidden="true"><use href="#ic-torso-rotation"></use></svg><span>Rotation de tronc debout, bras tendus</span></span></td><td>mouvement fluide, hanches fixes</td></tr>
+        <tr><td><span class="ex"><svg class="ex-icon" aria-hidden="true"><use href="#ic-march"></use></svg><span>Marche sur place, genoux modérés</span></span></td><td>bras actifs</td></tr>
+        <tr><td><span class="ex"><svg class="ex-icon" aria-hidden="true"><use href="#ic-plank"></use></svg><span>Planche</span></span></td><td>30-40s, dos plat</td></tr>
+      </table>
+      <p class="meta">45s effort / 15s repos · 90s repos entre les tours</p>
+    </div>
+    <div class="block">
+      <h4>🧘‍♂️ Bloc B — mobilité active — 3 tours</h4>
+      <table class="exlist">
+        <tr><th>Exercice</th><th>Repères</th></tr>
+        <tr><td><span class="ex"><svg class="ex-icon" aria-hidden="true"><use href="#ic-hip-circles"></use></svg><span>Cercles de hanches (debout, larges)</span></span></td><td>10 dans chaque sens</td></tr>
+        <tr><td><span class="ex"><svg class="ex-icon" aria-hidden="true"><use href="#ic-worlds-greatest"></use></svg><span>World's greatest stretch (fente + rotation du buste)</span></span></td><td>alterner droite/gauche</td></tr>
+        <tr><td><span class="ex"><svg class="ex-icon" aria-hidden="true"><use href="#ic-cat-cow"></use></svg><span>Chat-vache dynamique</span></span></td><td>synchroniser avec la respiration</td></tr>
+        <tr><td><span class="ex"><svg class="ex-icon" aria-hidden="true"><use href="#ic-leg-swing"></use></svg><span>Balancés de jambe (étirement dynamique ischios)</span></span></td><td>amplitude progressive</td></tr>
+      </table>
+      <p class="meta">40s / 20s repos · 60s repos entre les tours</p>
+    </div>
+    <div class="block">
+      <h4>🎯 Gainage léger — 6 min</h4>
+      <ul class="core">
+        <li><span class="ex"><svg class="ex-icon" aria-hidden="true"><use href="#ic-dead-bug"></use></svg><span>Dead bug — 3 x 10/côté</span></span></li>
+        <li><span class="ex"><svg class="ex-icon" aria-hidden="true"><use href="#ic-plank"></use></svg><span>Planche — 3 x 30s</span></span></li>
+      </ul>
+    </div>
+    <div class="block">
+      <h4>🧘 Retour au calme — 8 min</h4>
+      <p class="meta">Étirements longs (45-60s) sur hanches, ischios, bas du dos — jour idéal pour travailler la souplesse des hanches.</p>
+    </div>
+  </div>
+</details>
+
+<details class="day">
+  <summary>
+    <div><span class="day-name">Vendredi <span class="badge">Full Body</span></span><span class="day-focus">Force générale</span></div>
+  </summary>
+  <div class="day-content">
+    <div class="block">
+      <h4>💪 Bloc A — 3 tours</h4>
+      <table class="exlist">
+        <tr><th>Exercice</th><th>Repères</th></tr>
+        <tr><td><span class="ex"><svg class="ex-icon" aria-hidden="true"><use href="#ic-squat"></use></svg><span>Squats</span></span></td><td>15-20 reps sur les 45s</td></tr>
+        <tr><td><span class="ex"><svg class="ex-icon" aria-hidden="true"><use href="#ic-push-up"></use></svg><span>Pompes</span></span></td><td>tempo contrôlé</td></tr>
+        <tr><td><span class="ex"><svg class="ex-icon" aria-hidden="true"><use href="#ic-lunge"></use></svg><span>Fentes arrière alternées</span></span></td><td>buste droit</td></tr>
+        <tr><td>Superman</td><td>contraction 1-2s</td></tr>
+        <tr><td>Pont fessier</td><td>montée dynamique</td></tr>
+        <tr><td><span class="ex"><svg class="ex-icon" aria-hidden="true"><use href="#ic-push-up"></use></svg><span>Pompes inclinées (mains surélevées)</span></span></td><td>si surface stable disponible, sinon pompes genoux</td></tr>
+      </table>
+      <p class="meta">45s effort / 15s repos · 90s repos entre les tours</p>
+    </div>
+    <div class="block">
+      <h4>⚡ Bloc B — 3 tours</h4>
+      <table class="exlist">
+        <tr><th>Exercice</th><th>Repères</th></tr>
+        <tr><td>Burpee sans saut</td><td>rythme soutenu mais contrôlé</td></tr>
+        <tr><td><span class="ex"><svg class="ex-icon" aria-hidden="true"><use href="#ic-mountain-climber"></use></svg><span>Mountain climbers</span></span></td><td>gainage stable</td></tr>
+        <tr><td><span class="ex"><svg class="ex-icon" aria-hidden="true"><use href="#ic-squat"></use></svg><span>Squat sumo pulse</span></span></td><td>rester en position basse</td></tr>
+        <tr><td><span class="ex"><svg class="ex-icon" aria-hidden="true"><use href="#ic-plank"></use></svg><span>Planche avec touches d'épaule</span></span></td><td>bassin stable, pas de rotation</td></tr>
+      </table>
+      <p class="meta">40s effort / 20s repos · 60s repos entre les tours</p>
+    </div>
+    <div class="block">
+      <h4>🎯 Gainage ventre &amp; hanches — 9 min</h4>
+      <ul class="core">
+        <li><span class="ex"><svg class="ex-icon" aria-hidden="true"><use href="#ic-leg-raise"></use></svg><span>Leg raises — 3 x 12</span></span></li>
+        <li><span class="ex"><svg class="ex-icon" aria-hidden="true"><use href="#ic-russian-twist"></use></svg><span>Russian twist — 3 x 20</span></span></li>
+        <li><span class="ex"><svg class="ex-icon" aria-hidden="true"><use href="#ic-side-plank"></use></svg><span>Planche latérale — 2 x 25s/côté</span></span></li>
+      </ul>
+    </div>
+    <div class="block">
+      <h4>🧘 Retour au calme — 7 min</h4>
+      <p class="meta">Étirements complets corps entier + respiration profonde. Fin de la semaine de force : bien récupérer avant le week-end.</p>
+    </div>
+  </div>
+</details>
+
+<details class="day">
+  <summary>
+    <div><span class="day-name">Samedi <span class="badge">Cardio max</span></span><span class="day-focus">Grande séance HIIT</span></div>
+  </summary>
+  <div class="day-content">
+    <p class="note">Séance la plus intense de la semaine — profite du créneau week-end (9h-10h) pour un échauffement un peu plus long.</p>
+    <div class="block">
+      <h4>🔄 Échauffement — 10 min</h4>
+      <p class="meta">Routine standard + 2 min supplémentaires de rythme progressif (jumping jacks légers → modérés).</p>
+    </div>
+    <div class="block">
+      <h4>⚡ 3 blocs de 4 exercices, 3 tours chacun</h4>
+      <table class="exlist">
+        <tr><th>Bloc</th><th>Exercices</th></tr>
+        <tr><td>1</td><td><span class="ex-multi"><span class="ex"><svg class="ex-icon" aria-hidden="true"><use href="#ic-jumping-jack"></use></svg><span>Jumping jacks</span></span><span class="ex"><svg class="ex-icon" aria-hidden="true"><use href="#ic-squat"></use></svg><span>Squats</span></span><span class="ex"><svg class="ex-icon" aria-hidden="true"><use href="#ic-push-up"></use></svg><span>Pompes</span></span><span class="ex"><svg class="ex-icon" aria-hidden="true"><use href="#ic-mountain-climber"></use></svg><span>Mountain climbers</span></span></span></td></tr>
+        <tr><td>2</td><td><span class="ex-multi"><span class="ex"><svg class="ex-icon" aria-hidden="true"><use href="#ic-lunge"></use></svg><span>Fentes avant alternées</span></span><span class="ex"><svg class="ex-icon" aria-hidden="true"><use href="#ic-burpee"></use></svg><span>Burpee sans saut</span></span><span class="ex"><svg class="ex-icon" aria-hidden="true"><use href="#ic-high-knee"></use></svg><span>High knees</span></span><span class="ex"><svg class="ex-icon" aria-hidden="true"><use href="#ic-superman"></use></svg><span>Superman</span></span></span></td></tr>
+        <tr><td>3</td><td><span class="ex-multi"><span class="ex"><svg class="ex-icon" aria-hidden="true"><use href="#ic-skater-step"></use></svg><span>Skater step</span></span><span class="ex"><svg class="ex-icon" aria-hidden="true"><use href="#ic-pike-push-up"></use></svg><span>Pike push-up</span></span><span class="ex"><svg class="ex-icon" aria-hidden="true"><use href="#ic-squat"></use></svg><span>Squat sumo</span></span><span class="ex"><svg class="ex-icon" aria-hidden="true"><use href="#ic-plank"></use></svg><span>Planche dynamique</span></span></span></td></tr>
+      </table>
+      <p class="meta">30-40s effort / 15-20s repos par exercice · 3 tours par bloc · 60-90s repos entre les blocs (~30 min au total)</p>
+    </div>
+    <div class="block">
+      <h4>🎯 Gainage final — 10 min</h4>
+      <ul class="core">
+        <li><span class="ex"><svg class="ex-icon" aria-hidden="true"><use href="#ic-plank"></use></svg><span>Planche — 3 x 40s</span></span></li>
+        <li><span class="ex"><svg class="ex-icon" aria-hidden="true"><use href="#ic-bicycle-crunch"></use></svg><span>Bicycle crunch — 3 x 25</span></span></li>
+        <li><span class="ex"><svg class="ex-icon" aria-hidden="true"><use href="#ic-leg-raise"></use></svg><span>Leg raises — 3 x 15</span></span></li>
+        <li><span class="ex"><svg class="ex-icon" aria-hidden="true"><use href="#ic-russian-twist"></use></svg><span>Russian twist — 3 x 25</span></span></li>
+      </ul>
+    </div>
+    <div class="block">
+      <h4>🧘 Retour au calme — 8 min</h4>
+      <p class="meta">Étirements complets, hydratation, respiration. Séance la plus exigeante de la semaine : sois à l'écoute de tes sensations.</p>
+    </div>
+  </div>
+</details>
+
+<details class="day">
+  <summary>
+    <div><span class="day-name">Dimanche <span class="badge">Récupération active</span></span><span class="day-focus">Mobilité, cardio léger &amp; gainage</span></div>
+  </summary>
+  <div class="day-content">
+    <div class="block">
+      <h4>🧘‍♂️ Mobilité — 12 min</h4>
+      <ul class="core">
+        <li><span class="ex"><svg class="ex-icon" aria-hidden="true"><use href="#ic-cat-cow"></use></svg><span>Cat-cow</span></span></li>
+        <li><span class="ex"><svg class="ex-icon" aria-hidden="true"><use href="#ic-hip-circles"></use></svg><span>Cercles de hanches (larges, dans les deux sens)</span></span></li>
+        <li><span class="ex"><svg class="ex-icon" aria-hidden="true"><use href="#ic-worlds-greatest"></use></svg><span>World's greatest stretch</span></span></li>
+        <li><span class="ex"><svg class="ex-icon" aria-hidden="true"><use href="#ic-thoracic-rotation"></use></svg><span>Rotations thoraciques au sol</span></span></li>
+        <li><span class="ex"><svg class="ex-icon" aria-hidden="true"><use href="#ic-stretch"></use></svg><span>Étirements dynamiques complets (bras, jambes, dos)</span></span></li>
+      </ul>
+    </div>
+    <div class="block">
+      <h4>🚶 Cardio léger continu — 15-18 min</h4>
+      <p class="meta">Marche rapide sur place, pas chassés doux ou jumping jacks légers, en continu, à un rythme où tu peux encore parler (zone de confort).</p>
+    </div>
+    <div class="block">
+      <h4>🎯 Gainage doux — 8 min</h4>
+      <ul class="core">
+        <li><span class="ex"><svg class="ex-icon" aria-hidden="true"><use href="#ic-plank"></use></svg><span>Planche — 3 x 30s</span></span></li>
+        <li><span class="ex"><svg class="ex-icon" aria-hidden="true"><use href="#ic-dead-bug"></use></svg><span>Dead bug — 3 x 10</span></span></li>
+        <li><span class="ex"><svg class="ex-icon" aria-hidden="true"><use href="#ic-side-plank"></use></svg><span>Planche latérale — 2 x 20s/côté</span></span></li>
+      </ul>
+    </div>
+    <div class="block">
+      <h4>🧘 Étirements longs finaux — 12 min</h4>
+      <p class="meta">Tenir chaque étirement 45-60s : ischios, fessiers, quadriceps, dos, épaules, mollets, hanches/psoas. Jour clé pour la mobilité des hanches et la récupération avant la semaine suivante.</p>
+    </div>
+  </div>
+</details>
+
+<h2>Principes généraux</h2>
+<div class="card">
+  <p><b>Sur la perte de graisse ciblée :</b> il n'est physiologiquement pas possible de perdre du gras uniquement sur le ventre et les hanches en ciblant ces zones avec des exercices — le corps puise l'énergie où il veut. Ce programme muscle et raffermit ces zones, mais la perte de graisse globale dépend surtout d'un déficit calorique (alimentation). Le renforcement local (gainage, hanches) prépare le muscle qui deviendra visible une fois la graisse perdue.</p>
+  <p><b>Progression sur les semaines :</b> Semaines 1-2, concentre-toi sur la technique et termine chaque séance sans forcer. Semaines 3-4, ajoute un 4e tour sur le Bloc A ou réduis les temps de repos de 5s. Ensuite, complexifie les exercices (pompes plus larges, fentes bulgares si tu as une chaise stable, squats plus lents).</p>
+  <p><b>Sécurité articulaire :</b> tous les exercices à impact (sauts) ont une version sans saut proposée — privilégie-la au démarrage, surtout sur les genoux et les hanches. Arrête un exercice si tu ressens une douleur articulaire (différente de la fatigue musculaire normale).</p>
+  <p><b>Alimentation :</b> aucun programme sportif ne compense une alimentation en excédent calorique. Si la perte de graisse est ta priorité n°1, la partie nutrition comptera au moins autant que l'entraînement — je peux t'aider à construire une approche nutritionnelle si tu veux.</p>
+  <p class="note">Je ne suis pas médecin : si tu ressens une douleur inhabituelle, des vertiges ou une gêne persistante, arrête la séance et consulte un professionnel de santé.</p>
+</div>
+
+<h2>Suivi hebdomadaire</h2>
+<div class="card">
+  <table class="weekgrid">
+    <tr><th>Semaine</th><th>Lun</th><th>Mar</th><th>Mer</th><th>Jeu</th><th>Ven</th><th>Sam</th><th>Dim</th></tr>
+    <tr><td>1</td><td>☐</td><td>☐</td><td>☐</td><td>☐</td><td>☐</td><td>☐</td><td>☐</td></tr>
+    <tr><td>2</td><td>☐</td><td>☐</td><td>☐</td><td>☐</td><td>☐</td><td>☐</td><td>☐</td></tr>
+    <tr><td>3</td><td>☐</td><td>☐</td><td>☐</td><td>☐</td><td>☐</td><td>☐</td><td>☐</td></tr>
+    <tr><td>4</td><td>☐</td><td>☐</td><td>☐</td><td>☐</td><td>☐</td><td>☐</td><td>☐</td></tr>
+  </table>
+  <p class="meta">Imprime ou coche mentalement chaque case après ta séance du jour.</p>
+</div>
+
+</main>
+
+<footer>Programme conçu pour un entraînement à domicile, sans équipement. Adapte les temps de repos et le nombre de tours à tes sensations.</footer>
+
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+}
+</script>
+</body>
+</html>
